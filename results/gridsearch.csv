@@ -1,0 +1,3 @@
+model,best_params,cv_accuracy,train_accuracy,gap,test_accuracy,test_precision,test_recall,test_f1,test_roc_auc
+RandomForest,"{'max_depth': 8, 'min_samples_leaf': 1, 'n_estimators': 100}",0.8386,0.9386,0.1,0.7989,0.7538,0.7101,0.7313,0.8428
+XGBoost,"{'learning_rate': 0.1, 'max_depth': 3, 'n_estimators': 300, 'subsample': 1.0}",0.8441,0.9428,0.0986,0.7821,0.7419,0.6667,0.7023,0.832
