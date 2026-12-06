@@ -1,0 +1,2 @@
+model,best_params,cv_accuracy,cv_precision,cv_recall,cv_f1,cv_roc_auc,cv_accuracy_std,train_accuracy,gap,test_accuracy,test_precision,test_recall,test_f1,test_roc_auc
+AutoML (xgboost),"{'n_estimators': 11, 'max_leaves': 5, 'min_child_weight': 1.8369, 'learning_rate': 0.3788, 'subsample': 1.0, 'colsample_bylevel': 0.9776, 'colsample_bytree': 0.9486, 'reg_alpha': 0.0014, 'reg_lambda': 0.0231}",0.823,0.8012,0.7215,0.7581,0.8881,0.0227,0.8764,0.0534,0.7821,0.7586,0.6377,0.6929,0.8313

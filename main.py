@@ -7,6 +7,7 @@ import os
 import numpy as np
 
 from analysis import explain_with_shap, plot_importance, tune_models
+from automl import run_automl
 from config import FIG_DIR, RESULT_DIR
 from eda import run_eda
 from experiments import (
@@ -53,6 +54,8 @@ def main():
     final_name, final_pipe = tune_models(X_train, y_train, X_test, y_test)
     plot_importance(rf_importance, final_pipe, final_name, X_test, y_test)
     explain_with_shap(final_pipe, final_name, X_test)
+
+    run_automl(X_train, y_train, X_test, y_test)
 
 
 if __name__ == "__main__":

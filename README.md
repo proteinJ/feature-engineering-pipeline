@@ -8,7 +8,7 @@ scikit-learn `Pipeline` 으로 구현하고 전략별 성능을 비교한다.
 ```bash
 python3.11 -m venv .venv && .venv/bin/pip install -r requirements.txt
 .venv/bin/python main.py          # EDA 그림(figures/), 실험 결과 표(results/) 생성 — 약 1분
-.venv/bin/python build_report.py Week14_2243083_박재현.pdf  # report.md → PDF (Chrome 필요)
+.venv/bin/python build_report.py 보고서_2243083_박재현.pdf  # report.md → PDF (Chrome 필요)
 ```
 
 시드(42)를 고정했으므로 다시 실행해도 `results/*.csv` 가 같은 값으로 생성된다.
@@ -24,6 +24,7 @@ python3.11 -m venv .venv && .venv/bin/pip install -r requirements.txt
 | `preprocess.py` | 데이터 로드, 파생 변수, 전처리 Pipeline(`make_pipe`) |
 | `experiments.py` | 단독 비교 실험, 변수 선택 전/후 비교, Base/Exp-1~3 |
 | `analysis.py` | GridSearchCV, Feature Importance, SHAP |
+| `automl.py` | AutoML(FLAML) 비교 |
 | `build_report.py` | 보고서 변환(report.md → PDF). 본문 수치가 결과에 실제로 있는지 검사 |
 | `report.md` | 보고서 원본 |
 | `figures/` | EDA·실험·Feature Importance·SHAP 그림 |

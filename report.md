@@ -3,7 +3,7 @@
 - 과목: 빅데이터분석 (천세진 교수님)
 - 학번 / 이름: 2243083 / 박재현
 - 소스코드: <https://github.com/proteinJ/feature-engineering-pipeline>
-- 실행 환경: Python 3.11, scikit-learn 1.9.1, xgboost 3.2.0, lightgbm 4.7.0, shap 0.51.0 (전체 버전은 `requirements.txt`)
+- 실행 환경: Python 3.11, scikit-learn 1.9.1, xgboost 3.2.0, lightgbm 4.7.0, shap 0.51.0, flaml 2.8.0 (전체 버전은 `requirements.txt`)
 
 ## 0. 요약
 
@@ -312,7 +312,19 @@ ColumnTransformer
 
 ### 6.5 AutoML
 
-AutoML 비교는 하지 않았다(추가 라이브러리 설치 부담 때문에 생략).
+AutoML 라이브러리 FLAML(2.8.0)로 모델 종류와 하이퍼파라미터를 자동으로 찾게 하고, 직접 구성한 모델과 비교했다. 전처리는 GridSearchCV 때와 같이 Exp-1 조합으로 고정했고, 후보는 LightGBM / XGBoost / Random Forest / Logistic Regression, 탐색은 5-fold CV Accuracy 기준 100회로 제한했다(약 1초). FLAML 이 고른 모델은 다른 실험과 같은 Pipeline·같은 fold 로 다시 평가해서 아래 표에 넣었다(`automl.py`).
+
+| 방법 | 모델 | CV Accuracy | Train Accuracy | gap | Test Accuracy | Test F1 | Test ROC-AUC |
+|---|---|---|---|---|---|---|---|
+| 기본 설정 (Exp-1) | XGBoost | 0.8175 | 0.9846 | 0.1671 | 0.8156 | 0.7591 | 0.8293 |
+| GridSearchCV | XGBoost | 0.8441 | 0.9428 | 0.0986 | 0.7821 | 0.7023 | 0.8320 |
+| AutoML (FLAML) | XGBoost | 0.8230 | 0.8764 | 0.0534 | 0.7821 | 0.6929 | 0.8313 |
+
+- FLAML 도 XGBoost 를 골랐다. 선택된 설정은 n_estimators 11, max_leaves 5, learning_rate 약 0.38 로, 트리 수가 적고 얕은 모델이다.
+- CV Accuracy 는 0.8230 으로 기본 설정(0.8175)보다 조금 높고 GridSearchCV(0.8441)보다는 낮았다. 직접 정한 탐색 범위가 이 데이터에는 더 잘 맞았던 것 같다.
+- 대신 gap 은 0.0534 로 셋 중 가장 작았다. 모델이 작아서 train Accuracy 가 0.8764 까지만 올라가고 과적합이 덜했다.
+- test Accuracy 는 GridSearchCV 와 같은 0.7821 이었다. 6.2절에서 본 것처럼 test 가 179행이라 이 정도 차이로 우열을 말하기는 어렵다.
+- 정리하면 AutoML 은 1초 정도의 탐색으로 직접 튜닝한 것과 비슷한 수준까지는 갔지만, 더 좋은 결과를 내지는 못했다. 이 데이터에서는 모델 탐색보다 전처리와 파생 변수가 성능에 더 큰 영향을 줬다는 앞의 결과와도 맞는다.
 
 ## 7. 최종 결론
 
@@ -347,7 +359,7 @@ Base(CV Accuracy 0.7096\~0.7357)와 비교하면 Exp-1 은 모델별로 9.02\~11
 ```
 python3.11 -m venv .venv && .venv/bin/pip install -r requirements.txt
 .venv/bin/python main.py    # figures/, results/ 생성 (약 1분)
-.venv/bin/python build_report.py Week14_2243083_박재현.pdf
+.venv/bin/python build_report.py 보고서_2243083_박재현.pdf
 ```
 
-코드는 `eda.py`(EDA), `preprocess.py`(파생 변수·Pipeline), `experiments.py`(비교 실험), `analysis.py`(GridSearchCV·중요도·SHAP)로 나뉘어 있고 `main.py` 가 순서대로 실행한다. 보고서의 표는 `build_report.py` 가 `results/*.csv` 를 그대로 읽어 넣은 것이다.
+코드는 `eda.py`(EDA), `preprocess.py`(파생 변수·Pipeline), `experiments.py`(비교 실험), `analysis.py`(GridSearchCV·중요도·SHAP), `automl.py`(AutoML 비교)로 나뉘어 있고 `main.py` 가 순서대로 실행한다.
