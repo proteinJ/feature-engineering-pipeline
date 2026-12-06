@@ -24,7 +24,7 @@ python3.11 -m venv .venv && .venv/bin/pip install -r requirements.txt
 | `preprocess.py` | 데이터 로드, 파생 변수, 전처리 Pipeline(`make_pipe`) |
 | `experiments.py` | 단독 비교 실험, 변수 선택 전/후 비교, Base/Exp-1~3 |
 | `analysis.py` | GridSearchCV, Feature Importance, SHAP |
-| `build_report.py` | 보고서 변환. `results/*.csv` 를 표로 넣고, 본문 수치가 결과에 실제로 있는지 검사 |
+| `build_report.py` | 보고서 변환(report.md → PDF). 본문 수치가 결과에 실제로 있는지 검사 |
 | `report.md` | 보고서 원본 |
 | `figures/` | EDA·실험·Feature Importance·SHAP 그림 |
 | `results/` | 실험 결과 CSV (`*_acc.csv` 는 모델별 CV Accuracy 요약표) |

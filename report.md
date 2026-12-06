@@ -40,7 +40,11 @@
 
 ### 2.1 결측치 비율
 
-{{table:results/eda_missing.csv||2}}
+| 컬럼 | 결측 수 | 결측 비율(%) |
+|---|---|---|
+| Cabin | 687 | 77.10 |
+| Age | 177 | 19.87 |
+| Embarked | 2 | 0.22 |
 
 ![결측치 비율](figures/01_missing_barplot.png)
 
@@ -60,7 +64,12 @@
 
 ![박스플롯](figures/03_boxplots.png)
 
-{{table:results/eda_outliers.csv||2}}
+| 컬럼 | Q1 | Q3 | 최댓값 | 이상치 수 | 이상치 비율(%) | 왜도 |
+|---|---|---|---|---|---|---|
+| Age | 20.12 | 38.00 | 80.00 | 11 | 1.23 | 0.39 |
+| Fare | 7.91 | 31.00 | 512.33 | 116 | 13.02 | 4.79 |
+| SibSp | 0.00 | 1.00 | 8.00 | 46 | 5.16 | 3.70 |
+| Parch | 0.00 | 0.00 | 6.00 | 213 | 23.91 | 2.75 |
 
 - IQR 규칙(Q1-1.5·IQR 미만 또는 Q3+1.5·IQR 초과)으로 세면 `Fare` 에서 116건(13.02%)이 이상치로 잡힌다.
 - `Parch` 는 Q1 = Q3 = 0 이라 0 이 아닌 값이 전부 이상치로 계산된다(213건). 개수형 변수에는 IQR 규칙이 맞지 않는 예라서 이상치로 보지 않았다.
@@ -77,7 +86,16 @@
 
 ![카운트플롯](figures/05_countplots.png)
 
-{{table:results/eda_survival_rate.csv||3}}
+| 변수 | 값 | 인원 수 | 생존율 |
+|---|---|---|---|
+| Sex | female | 314 | 0.742 |
+| Sex | male | 577 | 0.189 |
+| Pclass | 1 | 216 | 0.630 |
+| Pclass | 2 | 184 | 0.473 |
+| Pclass | 3 | 491 | 0.242 |
+| Embarked | C | 168 | 0.554 |
+| Embarked | Q | 77 | 0.390 |
+| Embarked | S | 644 | 0.337 |
 
 - **불균형 여부**: 사망 549명(61.6%), 생존 342명(38.4%). 심한 불균형은 아니지만 한쪽이 더 많으므로 Accuracy 만 보지 않고 Precision·Recall·F1·ROC-AUC 를 함께 보고, 데이터 분할과 교차검증을 모두 타겟 비율을 유지하는 방식(stratify)으로 했다.
 - 여성 생존율 0.742, 남성 0.189 로 성별 차이가 가장 크다. 등급별로는 1등석 0.63 > 2등석 0.473 > 3등석 0.242.
@@ -121,14 +139,22 @@ ColumnTransformer
 
 **원본 변수만 쓴 경우와 비교 (CV Accuracy)**
 
-{{table:results/cmp_derived_acc.csv}}
+| 조건 | LogisticRegression | RandomForest | XGBoost | LightGBM |
+|---|---|---|---|---|
+| 원본 변수만(7개) | 0.7949 | 0.8062 | 0.7922 | 0.8160 |
+| 원본+파생(12개) | 0.8287 | 0.8189 | 0.8189 | 0.8161 |
 
 - 파생 변수를 넣으면 Logistic Regression +3.38%p, XGBoost +2.67%p, Random Forest +1.27%p 올랐고 LightGBM 은 사실상 그대로(+0.01%p)였다.
 - 가장 많이 오른 것은 Logistic Regression 이다. 트리 모델은 변수를 여러 번 나누면서 조합을 알아서 찾지만, 선형 모델은 "혼자 탔는지", "호칭이 Mr 인지" 같은 정보를 변수로 직접 넣어 줘야 쓸 수 있어서 그런 것 같다.
 
 ### 3.3 결측치 처리 비교 (CV Accuracy)
 
-{{table:results/cmp_imputation_acc.csv}}
+| 조건 | LogisticRegression | RandomForest | XGBoost | LightGBM |
+|---|---|---|---|---|
+| Mean | 0.8273 | 0.8259 | 0.8175 | 0.8217 |
+| Median | 0.8287 | 0.8189 | 0.8189 | 0.8161 |
+| Most Frequent | 0.8259 | 0.8174 | 0.8259 | 0.8189 |
+| Drop NA (n=573) | 0.8186 | 0.7994 | 0.7977 | 0.7994 |
 
 - 수치형(Age)에 Mean / Median / Most Frequent 를 적용했다. 범주형(Embarked)은 평균·중앙값이 없으므로 세 경우 모두 최빈값으로 채웠다.
 - Drop NA 는 Age 또는 Embarked 가 빈 행을 지운 것으로, train 이 712 → 573행으로 줄었다. **평가하는 행 자체가 달라지므로** 다른 세 방법과 엄밀한 비교는 아니다.
@@ -137,7 +163,10 @@ ColumnTransformer
 
 ### 3.4 인코딩 비교 (CV Accuracy)
 
-{{table:results/cmp_encoding_acc.csv}}
+| 조건 | LogisticRegression | RandomForest | XGBoost | LightGBM |
+|---|---|---|---|---|
+| One-Hot | 0.8287 | 0.8189 | 0.8189 | 0.8161 |
+| Label | 0.7978 | 0.8189 | 0.8077 | 0.8104 |
 
 - Label 인코딩은 범주를 정수(0, 1, 2 …)로 바꾸는 방식이며, 입력 변수용으로 Pipeline 에서 쓸 수 있는 `OrdinalEncoder` 로 구현했다. One-Hot 은 `OneHotEncoder` 를 썼고 값이 2개뿐인 Sex 는 열 1개만 만들도록 했다(`drop="if_binary"`).
 - **결과**: Logistic Regression 은 Label 로 바꾸면 0.8287 → 0.7978 로 3.09%p 떨어졌다. XGBoost -1.12%p, LightGBM -0.57%p, Random Forest 는 0.8189 로 동일했다.
@@ -145,7 +174,12 @@ ColumnTransformer
 
 ### 3.5 스케일링 비교 (CV Accuracy)
 
-{{table:results/cmp_scaling_acc.csv}}
+| 조건 | LogisticRegression | RandomForest | XGBoost | LightGBM |
+|---|---|---|---|---|
+| 없음 | 0.8259 | 0.8189 | 0.8189 | 0.8175 |
+| Standard | 0.8287 | 0.8189 | 0.8189 | 0.8161 |
+| MinMax | 0.8315 | 0.8175 | 0.8189 | 0.8175 |
+| Robust | 0.8230 | 0.8175 | 0.8161 | 0.8160 |
 
 - **Logistic Regression**: 스케일러에 따라 0.8230\~0.8315 로 달라졌고 MinMax 가 가장 높았다. 차이는 최대 0.85%p 였다. 스케일링을 안 해도 0.8259 가 나왔는데, max_iter 를 2000 으로 크게 줘서 학습이 끝까지 수렴했기 때문이다.
 - **트리 계열(RF, XGBoost, LightGBM)**: 0.14\~0.28%p(1\~2명) 차이밖에 없어 영향이 거의 없었다. XGBoost 는 스케일링 없음 / Standard / MinMax 결과가 0.8189 로 똑같았다. 트리는 값의 크기가 아니라 크고 작은 순서만 보고 나누기 때문에 스케일을 바꿔도 결과가 거의 같다.
@@ -157,7 +191,16 @@ ColumnTransformer
 
 **제거 전/후 성능 비교** (Median / One-Hot / Standard 고정)
 
-{{table:results/cmp_selection.csv|option,model,cv_accuracy,cv_f1,cv_roc_auc,train_accuracy,gap,test_accuracy}}
+| 조건 | 모델 | CV Accuracy | CV F1 | CV ROC-AUC | Train Accuracy | gap | Test Accuracy |
+|---|---|---|---|---|---|---|---|
+| 전체 변수(18개) | LogisticRegression | 0.8287 | 0.7765 | 0.8715 | 0.8353 | 0.0066 | 0.8324 |
+| 전체 변수(18개) | RandomForest | 0.8189 | 0.7633 | 0.8815 | 0.9863 | 0.1674 | 0.7933 |
+| 전체 변수(18개) | XGBoost | 0.8189 | 0.7560 | 0.8847 | 0.9807 | 0.1618 | 0.8212 |
+| 전체 변수(18개) | LightGBM | 0.8161 | 0.7557 | 0.8850 | 0.9666 | 0.1506 | 0.7877 |
+| 상위 8개 선택 | LogisticRegression | 0.8062 | 0.7486 | 0.8666 | 0.8178 | 0.0116 | 0.7989 |
+| 상위 8개 선택 | RandomForest | 0.8217 | 0.7637 | 0.8772 | 0.9863 | 0.1646 | 0.8212 |
+| 상위 8개 선택 | XGBoost | 0.8259 | 0.7645 | 0.8848 | 0.9814 | 0.1555 | 0.8212 |
+| 상위 8개 선택 | LightGBM | 0.8273 | 0.7667 | 0.8838 | 0.9656 | 0.1383 | 0.8156 |
 
 - **트리 계열 3개 모델**: 변수를 18개에서 8개로 줄였는데도 CV Accuracy 가 떨어지지 않고 0.28\~1.12%p 올랐다. gap 도 RF 0.1674 → 0.1646, XGBoost 0.1618 → 0.1555, LightGBM 0.1506 → 0.1383 으로 조금씩 줄었고, test Accuracy 는 같거나 올랐다.
 - **Logistic Regression**: 반대로 CV Accuracy 가 0.8287 → 0.8062 (2.25%p 하락), test 도 0.8324 → 0.7989 로 떨어졌다. 원래 gap 이 0.0066 밖에 안 돼서 과적합이 없던 모델이라, 변수를 줄이면 Title_Miss, Title_Mrs, Embarked 같은 정보만 잃게 된 것으로 보인다.
@@ -177,11 +220,45 @@ ColumnTransformer
 
 ### 5.2 교차검증 성능 (5-fold 평균)
 
-{{table:results/exp_main.csv|experiment,model,cv_accuracy,cv_precision,cv_recall,cv_f1,cv_roc_auc,cv_accuracy_std}}
+| 실험 | 모델 | CV Accuracy | CV Precision | CV Recall | CV F1 | CV ROC-AUC | CV Accuracy 표준편차 |
+|---|---|---|---|---|---|---|---|
+| Base | LogisticRegression | 0.7148 | 0.6919 | 0.5361 | 0.6021 | 0.7610 | 0.0248 |
+| Base | RandomForest | 0.7357 | 0.6965 | 0.6269 | 0.6577 | 0.7655 | 0.0328 |
+| Base | XGBoost | 0.7096 | 0.6556 | 0.6136 | 0.6321 | 0.7452 | 0.0314 |
+| Base | LightGBM | 0.7287 | 0.6811 | 0.6225 | 0.6498 | 0.7688 | 0.0139 |
+| Exp-1 | LogisticRegression | 0.8273 | 0.7824 | 0.7694 | 0.7743 | 0.8719 | 0.0296 |
+| Exp-1 | RandomForest | 0.8259 | 0.7862 | 0.7546 | 0.7696 | 0.8776 | 0.0299 |
+| Exp-1 | XGBoost | 0.8175 | 0.7852 | 0.7253 | 0.7536 | 0.8828 | 0.0259 |
+| Exp-1 | LightGBM | 0.8217 | 0.7906 | 0.7327 | 0.7597 | 0.8829 | 0.0269 |
+| Exp-2 | LogisticRegression | 0.7950 | 0.7405 | 0.7292 | 0.7323 | 0.8556 | 0.0307 |
+| Exp-2 | RandomForest | 0.8189 | 0.7781 | 0.7401 | 0.7583 | 0.8772 | 0.0205 |
+| Exp-2 | XGBoost | 0.8105 | 0.7791 | 0.7107 | 0.7425 | 0.8814 | 0.0212 |
+| Exp-2 | LightGBM | 0.8203 | 0.7852 | 0.7364 | 0.7593 | 0.8809 | 0.0336 |
+| Exp-3 | LogisticRegression | 0.8006 | 0.7371 | 0.7508 | 0.7430 | 0.8646 | 0.0214 |
+| Exp-3 | RandomForest | 0.8161 | 0.7697 | 0.7437 | 0.7563 | 0.8731 | 0.0180 |
+| Exp-3 | XGBoost | 0.8329 | 0.8045 | 0.7473 | 0.7744 | 0.8790 | 0.0127 |
+| Exp-3 | LightGBM | 0.8287 | 0.8024 | 0.7366 | 0.7673 | 0.8832 | 0.0264 |
 
 ### 5.3 과적합 정도와 hold-out test 성능
 
-{{table:results/exp_main.csv|experiment,model,train_accuracy,gap,test_accuracy,test_precision,test_recall,test_f1,test_roc_auc}}
+| 실험 | 모델 | Train Accuracy | gap | Test Accuracy | Test Precision | Test Recall | Test F1 | Test ROC-AUC |
+|---|---|---|---|---|---|---|---|---|
+| Base | LogisticRegression | 0.7135 | -0.0013 | 0.6763 | 0.6304 | 0.5088 | 0.5631 | 0.7131 |
+| Base | RandomForest | 0.9796 | 0.2439 | 0.6331 | 0.5536 | 0.5439 | 0.5487 | 0.6554 |
+| Base | XGBoost | 0.9600 | 0.2504 | 0.6187 | 0.5417 | 0.4561 | 0.4952 | 0.6530 |
+| Base | LightGBM | 0.8922 | 0.1635 | 0.6619 | 0.5926 | 0.5614 | 0.5766 | 0.6658 |
+| Exp-1 | LogisticRegression | 0.8346 | 0.0073 | 0.8324 | 0.8000 | 0.7536 | 0.7761 | 0.8715 |
+| Exp-1 | RandomForest | 0.9888 | 0.1629 | 0.7765 | 0.6986 | 0.7391 | 0.7183 | 0.8272 |
+| Exp-1 | XGBoost | 0.9846 | 0.1671 | 0.8156 | 0.7647 | 0.7536 | 0.7591 | 0.8293 |
+| Exp-1 | LightGBM | 0.9719 | 0.1502 | 0.7933 | 0.7286 | 0.7391 | 0.7338 | 0.8334 |
+| Exp-2 | LogisticRegression | 0.8048 | 0.0098 | 0.7933 | 0.7286 | 0.7391 | 0.7338 | 0.8487 |
+| Exp-2 | RandomForest | 0.9863 | 0.1674 | 0.7877 | 0.7313 | 0.7101 | 0.7206 | 0.8431 |
+| Exp-2 | XGBoost | 0.9803 | 0.1699 | 0.8045 | 0.7576 | 0.7246 | 0.7407 | 0.8416 |
+| Exp-2 | LightGBM | 0.9663 | 0.1460 | 0.8101 | 0.7778 | 0.7101 | 0.7424 | 0.8420 |
+| Exp-3 | LogisticRegression | 0.8143 | 0.0137 | 0.8045 | 0.7576 | 0.7246 | 0.7407 | 0.8530 |
+| Exp-3 | RandomForest | 0.9881 | 0.1720 | 0.8212 | 0.7761 | 0.7536 | 0.7647 | 0.8416 |
+| Exp-3 | XGBoost | 0.9810 | 0.1482 | 0.8156 | 0.7647 | 0.7536 | 0.7591 | 0.8310 |
+| Exp-3 | LightGBM | 0.9638 | 0.1351 | 0.7989 | 0.7463 | 0.7246 | 0.7353 | 0.8350 |
 
 ![실험 비교](figures/06_experiment_comparison.png)
 
@@ -201,9 +278,15 @@ ColumnTransformer
 
 전처리는 Exp-1 조합으로 고정하고, Pipeline 전체를 대상으로 5-fold GridSearchCV(기준: Accuracy)를 돌렸다. 탐색 범위는 Random Forest 24개 조합(n_estimators, max_depth, min_samples_leaf), XGBoost 24개 조합(n_estimators, max_depth, learning_rate, subsample)이다.
 
-{{table:results/gridsearch.csv|model,best_params,cv_accuracy,train_accuracy,gap}}
+| 모델 | 최적 하이퍼파라미터 | CV Accuracy | Train Accuracy | gap |
+|---|---|---|---|---|
+| RandomForest | {'max_depth': 8, 'min_samples_leaf': 1, 'n_estimators': 100} | 0.8386 | 0.9386 | 0.1000 |
+| XGBoost | {'learning_rate': 0.1, 'max_depth': 3, 'n_estimators': 300, 'subsample': 1.0} | 0.8441 | 0.9428 | 0.0986 |
 
-{{table:results/gridsearch.csv|model,test_accuracy,test_precision,test_recall,test_f1,test_roc_auc}}
+| 모델 | Test Accuracy | Test Precision | Test Recall | Test F1 | Test ROC-AUC |
+|---|---|---|---|---|---|
+| RandomForest | 0.7989 | 0.7538 | 0.7101 | 0.7313 | 0.8428 |
+| XGBoost | 0.7821 | 0.7419 | 0.6667 | 0.7023 | 0.8320 |
 
 - 튜닝하고 나서 CV Accuracy 는 Random Forest 0.8259 → 0.8386, XGBoost 0.8175 → 0.8441 로 올랐다. gap 도 0.16\~0.17 에서 0.10 정도로 줄었는데, max_depth 가 8 과 3 으로 정해지면서 트리가 너무 깊어지지 않게 된 영향으로 보인다.
 - 그런데 hold-out test 에서는 Random Forest 만 0.7765 → 0.7989 로 올랐고 XGBoost 는 0.8156 → 0.7821 로 오히려 내려갔다. **CV 점수가 오른 만큼 test 점수가 따라 오르지는 않았다.** test 가 179행뿐이라 몇 명 차이로도 점수가 바뀌므로, 튜닝 효과는 CV 에서만 확인된 셈이다.
