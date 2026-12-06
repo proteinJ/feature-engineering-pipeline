@@ -1,0 +1,5 @@
+option,LogisticRegression,RandomForest,XGBoost,LightGBM
+없음,0.8259,0.8189,0.8189,0.8175
+Standard,0.8287,0.8189,0.8189,0.8161
+MinMax,0.8315,0.8175,0.8189,0.8175
+Robust,0.823,0.8175,0.8161,0.816
