@@ -42,7 +42,8 @@ def table(m):
     return "\n".join(lines)
 
 
-text = open("report.md", encoding="utf-8").read()
+# md 뷰어(GitHub)에서 ~ 두 개 사이가 취소선이 되지 않게 \~ 로 써 둔 것을 되돌린다
+text = open("report.md", encoding="utf-8").read().replace("\\~", "~")
 
 # 자체 점검: 본문에 직접 쓴 소수 4자리 수치가 results/*.csv 에 실제로 있는지 확인
 known = {f"{v:.4f}" for f in glob.glob("results/*.csv")

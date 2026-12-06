@@ -9,7 +9,7 @@
 
 - Titanic 데이터(891행)로 EDA → 결측치 처리 → 인코딩 → 스케일링 → 변수 선택 → 모델 학습·평가를 하나의 scikit-learn `Pipeline` 으로 구현하고, 전략을 바꿔 가며 4개 모델(Logistic Regression, Random Forest, XGBoost, LightGBM)의 성능을 비교했다.
 - 모든 비교는 학습용 712행에 대한 **Stratified 5-fold 교차검증(CV)** 평균으로 하고, 따로 떼어 둔 **hold-out test 179행**으로 마지막에 확인했다. 시드는 42로 고정했다.
-- 전처리를 전혀 하지 않은 Base 의 CV Accuracy 는 0.7096~0.7357 이었고, 전처리·파생 변수를 넣은 실험(Exp-1~3)은 0.7950~0.8329 로 올랐다.
+- 전처리를 전혀 하지 않은 Base 의 CV Accuracy 는 0.7096\~0.7357 이었고, 전처리·파생 변수를 넣은 실험(Exp-1\~3)은 0.7950\~0.8329 로 올랐다.
 - 기본 설정 모델 중 CV 최고 조합은 **Exp-3 (Most Frequent / One-Hot / Robust / 변수 선택 O) + XGBoost = 0.8329** 였다. GridSearchCV 로 튜닝한 XGBoost 는 CV 0.8441 까지 올랐지만 hold-out test 에서는 0.7821 로, 튜닝 전(0.8156)보다 높지 않았다.
 - 결과적으로 성능을 크게 바꾼 것은 대치법이나 스케일러 종류가 아니었다. **범주형 변수를 인코딩해서 쓸 수 있게 한 것과 파생 변수(특히 Title)** 의 효과가 훨씬 컸다.
 
@@ -52,7 +52,7 @@
 
 ![히스토그램](figures/02_histograms.png)
 
-- `Age` 는 20~30대가 가장 많은 종 모양에 가깝다(왜도 0.39).
+- `Age` 는 20\~30대가 가장 많은 종 모양에 가깝다(왜도 0.39).
 - `Fare` 는 대부분 낮은 요금에 몰려 있고 오른쪽 꼬리가 매우 길다(왜도 4.79, 최댓값 512.33).
 - `SibSp`, `Parch` 는 0 이 대부분인 개수형 변수다.
 
@@ -105,7 +105,7 @@ ColumnTransformer
 - 비교 기준: train 712행에 대한 Stratified 5-fold CV 평균. `gap` = (CV 학습 fold 의 Accuracy) - (CV 검증 fold 의 Accuracy) 로, 클수록 과적합이다.
 - 단독 비교에서는 한 가지 요소만 바꾸고 나머지는 **Median / One-Hot / Standard / 변수 선택 없음**으로 고정했다.
 - 모델 설정: LogisticRegression(max_iter=2000), 나머지 세 모델은 기본값 + random_state=42.
-- 참고: train 712행에서 1명은 Accuracy 0.14%p 이고, CV Accuracy 의 fold 간 표준편차는 대략 0.02~0.03 이다. 따라서 **1%p 안쪽의 차이는 우연일 수 있다**는 전제로 해석했다.
+- 참고: train 712행에서 1명은 Accuracy 0.14%p 이고, CV Accuracy 의 fold 간 표준편차는 대략 0.02\~0.03 이다. 따라서 **1%p 안쪽의 차이는 우연일 수 있다**는 전제로 해석했다.
 
 ### 3.2 파생 변수 생성 (5개)
 
@@ -132,8 +132,8 @@ ColumnTransformer
 
 - 수치형(Age)에 Mean / Median / Most Frequent 를 적용했다. 범주형(Embarked)은 평균·중앙값이 없으므로 세 경우 모두 최빈값으로 채웠다.
 - Drop NA 는 Age 또는 Embarked 가 빈 행을 지운 것으로, train 이 712 → 573행으로 줄었다. **평가하는 행 자체가 달라지므로** 다른 세 방법과 엄밀한 비교는 아니다.
-- **결과**: Mean / Median / Most Frequent 는 모델별로 0.28~0.85%p 밖에 차이가 나지 않았다. 가장 좋은 방법도 모델마다 달라서(LR 은 Median, RF 는 Mean, XGBoost 는 Most Frequent) 어떤 대치법이 더 좋다고 하기는 어렵다.
-- Drop NA 는 네 모델 모두에서 가장 낮았다(0.7977~0.8186). 학습 데이터가 20% 가까이 줄어들고, 나이가 없는 승객은 아예 예측할 수 없게 되므로 쓰지 않는 것이 맞다고 생각한다.
+- **결과**: Mean / Median / Most Frequent 는 모델별로 0.28\~0.85%p 밖에 차이가 나지 않았다. 가장 좋은 방법도 모델마다 달라서(LR 은 Median, RF 는 Mean, XGBoost 는 Most Frequent) 어떤 대치법이 더 좋다고 하기는 어렵다.
+- Drop NA 는 네 모델 모두에서 가장 낮았다(0.7977\~0.8186). 학습 데이터가 20% 가까이 줄어들고, 나이가 없는 승객은 아예 예측할 수 없게 되므로 쓰지 않는 것이 맞다고 생각한다.
 
 ### 3.4 인코딩 비교 (CV Accuracy)
 
@@ -147,8 +147,8 @@ ColumnTransformer
 
 {{table:results/cmp_scaling_acc.csv}}
 
-- **Logistic Regression**: 스케일러에 따라 0.8230~0.8315 로 달라졌고 MinMax 가 가장 높았다. 차이는 최대 0.85%p 였다. 스케일링을 안 해도 0.8259 가 나왔는데, max_iter 를 2000 으로 크게 줘서 학습이 끝까지 수렴했기 때문이다.
-- **트리 계열(RF, XGBoost, LightGBM)**: 0.14~0.28%p(1~2명) 차이밖에 없어 영향이 거의 없었다. XGBoost 는 스케일링 없음 / Standard / MinMax 결과가 0.8189 로 똑같았다. 트리는 값의 크기가 아니라 크고 작은 순서만 보고 나누기 때문에 스케일을 바꿔도 결과가 거의 같다.
+- **Logistic Regression**: 스케일러에 따라 0.8230\~0.8315 로 달라졌고 MinMax 가 가장 높았다. 차이는 최대 0.85%p 였다. 스케일링을 안 해도 0.8259 가 나왔는데, max_iter 를 2000 으로 크게 줘서 학습이 끝까지 수렴했기 때문이다.
+- **트리 계열(RF, XGBoost, LightGBM)**: 0.14\~0.28%p(1\~2명) 차이밖에 없어 영향이 거의 없었다. XGBoost 는 스케일링 없음 / Standard / MinMax 결과가 0.8189 로 똑같았다. 트리는 값의 크기가 아니라 크고 작은 순서만 보고 나누기 때문에 스케일을 바꿔도 결과가 거의 같다.
 
 ## 4. 변수 선택 (STEP 04)
 
@@ -159,7 +159,7 @@ ColumnTransformer
 
 {{table:results/cmp_selection.csv|option,model,cv_accuracy,cv_f1,cv_roc_auc,train_accuracy,gap,test_accuracy}}
 
-- **트리 계열 3개 모델**: 변수를 18개에서 8개로 줄였는데도 CV Accuracy 가 떨어지지 않고 0.28~1.12%p 올랐다. gap 도 RF 0.1674 → 0.1646, XGBoost 0.1618 → 0.1555, LightGBM 0.1506 → 0.1383 으로 조금씩 줄었고, test Accuracy 는 같거나 올랐다.
+- **트리 계열 3개 모델**: 변수를 18개에서 8개로 줄였는데도 CV Accuracy 가 떨어지지 않고 0.28\~1.12%p 올랐다. gap 도 RF 0.1674 → 0.1646, XGBoost 0.1618 → 0.1555, LightGBM 0.1506 → 0.1383 으로 조금씩 줄었고, test Accuracy 는 같거나 올랐다.
 - **Logistic Regression**: 반대로 CV Accuracy 가 0.8287 → 0.8062 (2.25%p 하락), test 도 0.8324 → 0.7989 로 떨어졌다. 원래 gap 이 0.0066 밖에 안 돼서 과적합이 없던 모델이라, 변수를 줄이면 Title_Miss, Title_Mrs, Embarked 같은 정보만 잃게 된 것으로 보인다.
 
 ## 5. 모델 학습 과정과 성능 비교 표 (STEP 05)
@@ -185,11 +185,11 @@ ColumnTransformer
 
 ![실험 비교](figures/06_experiment_comparison.png)
 
-- **Base → Exp**: 모든 모델에서 CV Accuracy 가 0.71~0.74 정도에서 0.80~0.83 정도로 올랐다. Base → Exp-1 로 보면 LR +11.25%p, XGBoost +10.79%p, LightGBM +9.30%p, RF +9.02%p 다.
+- **Base → Exp**: 모든 모델에서 CV Accuracy 가 0.71\~0.74 정도에서 0.80\~0.83 정도로 올랐다. Base → Exp-1 로 보면 LR +11.25%p, XGBoost +10.79%p, LightGBM +9.30%p, RF +9.02%p 다.
 - **모델별로 가장 좋았던 실험(CV Accuracy)**: Logistic Regression 과 Random Forest 는 Exp-1(0.8273, 0.8259), XGBoost 와 LightGBM 은 Exp-3(0.8329, 0.8287)였다. 전체에서 가장 높은 것은 Exp-3 + XGBoost(0.8329)이고, fold 간 표준편차도 0.0127 로 가장 작았다.
 - **Exp-2 에서 LR 이 낮은 이유**: Exp-2 는 Label 인코딩과 변수 선택을 같이 쓰는데, 3.4절과 4장에서 봤듯이 둘 다 Logistic Regression 에는 불리했다(0.7950).
-- **과적합**: Logistic Regression 은 gap 이 0.01 안팎이라 과적합이 거의 없다. 반면 트리 모델은 Exp-1~3 에서 train Accuracy 가 0.96~0.99 인데 CV 는 0.82 정도라서 gap 이 0.13~0.17 로 크다(Base 에서는 0.16~0.25).
-- **hold-out test**: test Accuracy 는 Exp-1 + Logistic Regression(0.8324)이 가장 높고, 그다음이 Exp-3 + Random Forest(0.8212)다. 그런데 test 는 179행이라 1명만 달라져도 0.56%p 가 바뀐다. 1~2%p 차이는 2~4명 차이라서 순위에 큰 의미를 두지는 않았고, Exp 들의 test Accuracy(0.7765~0.8324)가 CV 결과와 비슷하게 나온다는 것만 확인했다.
+- **과적합**: Logistic Regression 은 gap 이 0.01 안팎이라 과적합이 거의 없다. 반면 트리 모델은 Exp-1\~3 에서 train Accuracy 가 0.96\~0.99 인데 CV 는 0.82 정도라서 gap 이 0.13\~0.17 로 크다(Base 에서는 0.16\~0.25).
+- **hold-out test**: test Accuracy 는 Exp-1 + Logistic Regression(0.8324)이 가장 높고, 그다음이 Exp-3 + Random Forest(0.8212)다. 그런데 test 는 179행이라 1명만 달라져도 0.56%p 가 바뀐다. 1\~2%p 차이는 2\~4명 차이라서 순위에 큰 의미를 두지는 않았고, Exp 들의 test Accuracy(0.7765\~0.8324)가 CV 결과와 비슷하게 나온다는 것만 확인했다.
 
 ## 6. 가산점 항목
 
@@ -205,7 +205,7 @@ ColumnTransformer
 
 {{table:results/gridsearch.csv|model,test_accuracy,test_precision,test_recall,test_f1,test_roc_auc}}
 
-- 튜닝하고 나서 CV Accuracy 는 Random Forest 0.8259 → 0.8386, XGBoost 0.8175 → 0.8441 로 올랐다. gap 도 0.16~0.17 에서 0.10 정도로 줄었는데, max_depth 가 8 과 3 으로 정해지면서 트리가 너무 깊어지지 않게 된 영향으로 보인다.
+- 튜닝하고 나서 CV Accuracy 는 Random Forest 0.8259 → 0.8386, XGBoost 0.8175 → 0.8441 로 올랐다. gap 도 0.16\~0.17 에서 0.10 정도로 줄었는데, max_depth 가 8 과 3 으로 정해지면서 트리가 너무 깊어지지 않게 된 영향으로 보인다.
 - 그런데 hold-out test 에서는 Random Forest 만 0.7765 → 0.7989 로 올랐고 XGBoost 는 0.8156 → 0.7821 로 오히려 내려갔다. **CV 점수가 오른 만큼 test 점수가 따라 오르지는 않았다.** test 가 179행뿐이라 몇 명 차이로도 점수가 바뀌므로, 튜닝 효과는 CV 에서만 확인된 셈이다.
 - CV 점수가 가장 높은 **튜닝 XGBoost** 를 아래 설명(Feature Importance, SHAP)의 대상 모델로 사용했다.
 
@@ -239,23 +239,23 @@ AutoML 비교는 하지 않았다(추가 라이브러리 설치 부담 때문에
 
 ### ② One-Hot 이 항상 좋은가
 
-항상 좋은 것은 아니었다. Logistic Regression 에서는 One-Hot 이 Label 보다 3.09%p 높았지만, Random Forest 는 두 방식 모두 0.8189 로 같았고 XGBoost·LightGBM 도 0.57~1.12%p 차이에 그쳤다. 순서가 없는 범주를 선형 모델에 넣을 때는 One-Hot 이 필요하지만 트리 모델은 Label 로도 충분했다. 그리고 이 데이터는 범주가 많아야 5개라서 One-Hot 의 단점(열이 늘어나는 것)이 문제가 되지 않았는데, 범주가 아주 많은 변수였다면 결과가 달랐을 수 있다.
+항상 좋은 것은 아니었다. Logistic Regression 에서는 One-Hot 이 Label 보다 3.09%p 높았지만, Random Forest 는 두 방식 모두 0.8189 로 같았고 XGBoost·LightGBM 도 0.57\~1.12%p 차이에 그쳤다. 순서가 없는 범주를 선형 모델에 넣을 때는 One-Hot 이 필요하지만 트리 모델은 Label 로도 충분했다. 그리고 이 데이터는 범주가 많아야 5개라서 One-Hot 의 단점(열이 늘어나는 것)이 문제가 되지 않았는데, 범주가 아주 많은 변수였다면 결과가 달랐을 수 있다.
 
 ### ③ Feature Selection 이 과적합 감소에 기여했나
 
-트리 모델에서는 조금 기여했다. 변수를 18개에서 8개로 줄이자 gap(train - CV Accuracy)이 RF 0.1674 → 0.1646, XGBoost 0.1618 → 0.1555, LightGBM 0.1506 → 0.1383 으로 줄었고, CV·test Accuracy 는 그대로이거나 올랐다. 다만 줄어든 폭이 0.3~1.2%p 로 크지 않았다. 과적합을 더 많이 줄인 것은 GridSearchCV 로 트리 깊이를 제한했을 때였다(gap 0.16~0.17 → 약 0.10). 그리고 원래 과적합이 거의 없던 Logistic Regression 은 변수 선택을 하면 CV Accuracy 가 오히려 2.25%p 떨어졌다. 이 실험에서는 변수 선택이 과적합이 있는 모델에만 도움이 됐다.
+트리 모델에서는 조금 기여했다. 변수를 18개에서 8개로 줄이자 gap(train - CV Accuracy)이 RF 0.1674 → 0.1646, XGBoost 0.1618 → 0.1555, LightGBM 0.1506 → 0.1383 으로 줄었고, CV·test Accuracy 는 그대로이거나 올랐다. 다만 줄어든 폭이 0.3\~1.2%p 로 크지 않았다. 과적합을 더 많이 줄인 것은 GridSearchCV 로 트리 깊이를 제한했을 때였다(gap 0.16\~0.17 → 약 0.10). 그리고 원래 과적합이 거의 없던 Logistic Regression 은 변수 선택을 하면 CV Accuracy 가 오히려 2.25%p 떨어졌다. 이 실험에서는 변수 선택이 과적합이 있는 모델에만 도움이 됐다.
 
 ### ④ 스케일링이 모델별로 어떤 영향을 줬나
 
-트리 계열(RF, XGBoost, LightGBM)은 스케일링을 하든 안 하든, 어떤 스케일러를 쓰든 0.14~0.28%p 밖에 달라지지 않아 영향이 없다고 봐도 된다. Logistic Regression 은 0.8230~0.8315 로 가장 많이 달라졌지만 그래도 0.85%p 차이라서, 이 데이터에서 어떤 스케일러가 제일 좋다고 말하기는 어렵다.
+트리 계열(RF, XGBoost, LightGBM)은 스케일링을 하든 안 하든, 어떤 스케일러를 쓰든 0.14\~0.28%p 밖에 달라지지 않아 영향이 없다고 봐도 된다. Logistic Regression 은 0.8230\~0.8315 로 가장 많이 달라졌지만 그래도 0.85%p 차이라서, 이 데이터에서 어떤 스케일러가 제일 좋다고 말하기는 어렵다.
 
 ### ⑤ Feature Engineering 이 성능 향상에 얼마나 기여했나
 
-Base(CV Accuracy 0.7096~0.7357)와 비교하면 Exp-1 은 모델별로 9.02~11.25%p 높았다. 이 차이를 둘로 나눠 볼 수 있다. 먼저 결측 대치와 인코딩만 하고 원본 변수 7개를 쓴 경우가 Base 보다 7.05~8.73%p 높았다. 가장 중요한 변수인 Sex 를 쓸 수 있게 된 효과가 크다고 생각한다. 여기에 파생 변수를 더하면 0.01~3.38%p 가 추가로 올랐다. SHAP 과 Permutation Importance 에서도 파생 변수인 Title 이 가장 중요하게 나와서 파생 변수의 효과를 다시 확인할 수 있었다. 다만 Base 는 결측 행을 지워서 평가한 행이 다르기 때문에, 위 수치는 정확한 값이라기보다 대략적인 크기로 봐야 한다.
+Base(CV Accuracy 0.7096\~0.7357)와 비교하면 Exp-1 은 모델별로 9.02\~11.25%p 높았다. 이 차이를 둘로 나눠 볼 수 있다. 먼저 결측 대치와 인코딩만 하고 원본 변수 7개를 쓴 경우가 Base 보다 7.05\~8.73%p 높았다. 가장 중요한 변수인 Sex 를 쓸 수 있게 된 효과가 크다고 생각한다. 여기에 파생 변수를 더하면 0.01\~3.38%p 가 추가로 올랐다. SHAP 과 Permutation Importance 에서도 파생 변수인 Title 이 가장 중요하게 나와서 파생 변수의 효과를 다시 확인할 수 있었다. 다만 Base 는 결측 행을 지워서 평가한 행이 다르기 때문에, 위 수치는 정확한 값이라기보다 대략적인 크기로 봐야 한다.
 
 ### 한계
 
-- 데이터가 작다(train 712, test 179). 전략 사이의 차이가 대부분 fold 간 표준편차(0.02~0.03)보다 작아서, 어느 쪽이 더 낫다고 확실히 말할 수 없는 비교가 많았다.
+- 데이터가 작다(train 712, test 179). 전략 사이의 차이가 대부분 fold 간 표준편차(0.02\~0.03)보다 작아서, 어느 쪽이 더 낫다고 확실히 말할 수 없는 비교가 많았다.
 - Base 와 Drop NA 는 사용한 행이 달라서 다른 실험과 완전히 같은 조건에서 비교한 것이 아니다.
 - 튜닝으로 CV 점수는 올랐지만 hold-out test 에서는 같은 결과가 나오지 않았다.
 
